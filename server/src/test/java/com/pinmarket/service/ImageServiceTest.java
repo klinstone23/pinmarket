@@ -1,0 +1,7 @@
+package com.pinmarket.service;
+import static org.assertj.core.api.Assertions.*;import static org.mockito.ArgumentMatchers.*;import static org.mockito.Mockito.*;
+import com.pinmarket.domain.User;import com.pinmarket.repository.*;import java.util.*;import org.junit.jupiter.api.Test;import org.springframework.mock.web.MockMultipartFile;
+class ImageServiceTest {
+ @Test void acceptsVerifiedPngAndStoresRandomObjectKey()throws Exception{var repo=mock(ProductImageRepository.class);var users=mock(UserRepository.class);var storage=mock(MinioStorageService.class);var owner=new User("Seller","s@example.test","hash");when(users.findById(anyString())).thenReturn(Optional.of(owner));when(repo.save(any())).thenAnswer(i->i.getArgument(0));var service=new ImageService(repo,users,storage);var file=new MockMultipartFile("image","photo.png","image/png",new byte[]{(byte)137,80,78,71,13,10,26,10,1});var result=service.upload("seller-id",file);assertThat(result.url()).startsWith("/api/uploads/");verify(storage).put(startsWith("products/"),eq("image/png"),any());}
+ @Test void rejectsAnImageWithSpoofedMimeType(){var service=new ImageService(mock(ProductImageRepository.class),mock(UserRepository.class),mock(MinioStorageService.class));var file=new MockMultipartFile("image","bad.png","image/png","not-an-image".getBytes());assertThatThrownBy(()->service.upload("id",file)).isInstanceOf(IllegalArgumentException.class);}
+}

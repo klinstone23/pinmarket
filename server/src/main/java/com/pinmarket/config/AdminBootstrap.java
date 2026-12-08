@@ -1,0 +1,9 @@
+package com.pinmarket.config;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import com.pinmarket.domain.User;import com.pinmarket.repository.*;import org.springframework.beans.factory.annotation.Value;import org.springframework.boot.ApplicationArguments;import org.springframework.boot.ApplicationRunner;import org.springframework.context.annotation.*;import org.springframework.security.crypto.password.PasswordEncoder;import org.springframework.stereotype.Component;import org.springframework.transaction.annotation.Transactional;
+@Component @ConditionalOnProperty(name="app.admin.bootstrap-enabled",havingValue="true")
+public class AdminBootstrap implements ApplicationRunner {
+ private final UserRepository users;private final RoleRepository roles;private final PasswordEncoder encoder;private final String email,password;
+ public AdminBootstrap(UserRepository u,RoleRepository r,PasswordEncoder e,@Value("${app.admin.email}") String email,@Value("${app.admin.bootstrap-password:}") String password){users=u;roles=r;encoder=e;this.email=email;this.password=password;}
+ @Override @Transactional public void run(ApplicationArguments args){if(password.length()<16)throw new IllegalStateException("ADMIN_BOOTSTRAP_PASSWORD must be at least 16 characters when admin bootstrap is enabled");String normalized=email.toLowerCase().trim();if(!normalized.equals("klinstoneolamide19@gmail.com"))throw new IllegalStateException("Admin bootstrap is restricted to the configured PINMARKET administrator account");User user=users.findByEmailIgnoreCase(normalized).orElseGet(()->users.save(new User("PINMARKET Administrator",normalized,encoder.encode(password))));user.setPasswordHash(encoder.encode(password));user.getRoles().clear();user.addRole(roles.findByName("ADMIN").orElseThrow());users.save(user);System.getLogger(AdminBootstrap.class.getName()).log(System.Logger.Level.INFO,"Configured PINMARKET administrator bootstrap completed.");}
+}

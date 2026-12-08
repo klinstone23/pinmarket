@@ -1,0 +1,11 @@
+node_modules
+dist
+target
+.git
+.env
+.env.*
+!.env.example
+server/target
+server/.env
+server/.env.*
+!server/.env.example
