@@ -7,13 +7,18 @@ const productionBase = repositoryName ? `/${repositoryName}/` : '/'
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || (process.env.NODE_ENV === 'production' ? productionBase : '/'),
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
   server: {
+    allowedHosts: [
+      'listed-cast-rolls-snake.trycloudflare.com',
+      'enable-effects-leasing-sleeve.trycloudflare.com',
+    ],
     proxy: {
       '/api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/minio': {
+        target: 'http://127.0.0.1:9000',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/minio/, ''),
+      },
     },
   },
   plugins: [react()],

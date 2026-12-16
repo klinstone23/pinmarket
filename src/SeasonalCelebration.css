@@ -1,0 +1,257 @@
+.seasonal-banner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  min-height: 58px;
+  padding: 9px 5%;
+  color: #fff;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.seasonal-christmas {
+  background: linear-gradient(105deg, #123c2b, #17543a 55%, #123c2b);
+}
+
+.seasonal-newyear {
+  background: linear-gradient(105deg, #250268, #4b1590 55%, #250268);
+}
+
+.seasonal-symbol {
+  color: #ffd77a;
+  font-size: 25px;
+  animation: seasonal-symbol-glow 2.5s ease-in-out infinite alternate;
+}
+
+.seasonal-message {
+  display: grid;
+  gap: 2px;
+}
+
+.seasonal-message strong {
+  font-size: 13px;
+  letter-spacing: .3px;
+}
+
+.seasonal-message span,
+.seasonal-timezone,
+.countdown-label {
+  font-size: 9px;
+  opacity: .82;
+}
+
+.seasonal-time {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  padding-left: 18px;
+  border-left: 1px solid #ffffff55;
+}
+
+.seasonal-clock {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.seasonal-timezone {
+  letter-spacing: 1px;
+}
+
+.seasonal-countdown {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  padding-left: 18px;
+  border-left: 1px solid #ffffff55;
+}
+
+.countdown-label {
+  letter-spacing: 1px;
+}
+
+.seasonal-countdown strong {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.seasonal-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 2px solid #b8a36a;
+  opacity: .8;
+}
+
+.seasonal-garland span {
+  width: 7px;
+  height: 10px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #f4d47c;
+  box-shadow: 0 0 9px 2px #f4d47c88;
+  animation: seasonal-light 1.8s ease-in-out infinite alternate;
+}
+
+.seasonal-garland span:nth-child(3n) {
+  background: #ef7777;
+  box-shadow: 0 0 9px 2px #ef777788;
+  animation-delay: .6s;
+}
+
+.seasonal-garland span:nth-child(3n + 1) {
+  background: #8ee1ae;
+  box-shadow: 0 0 9px 2px #8ee1ae88;
+  animation-delay: 1.1s;
+}
+
+.seasonal-snowflake {
+  position: absolute;
+  top: -25px;
+  left: calc((var(--snow-index, 0) * 1%) + 2%);
+  color: #b9d9f7;
+  font-size: 12px;
+  opacity: .55;
+  animation: seasonal-snowfall 11s linear infinite;
+}
+
+.seasonal-snowflake:nth-child(2) { left: 5%; animation-delay: -3s; }
+.seasonal-snowflake:nth-child(3) { left: 10%; animation-delay: -8s; font-size: 9px; }
+.seasonal-snowflake:nth-child(4) { left: 15%; animation-delay: -5s; }
+.seasonal-snowflake:nth-child(5) { left: 21%; animation-delay: -1s; font-size: 8px; }
+.seasonal-snowflake:nth-child(6) { left: 27%; animation-delay: -7s; }
+.seasonal-snowflake:nth-child(7) { left: 33%; animation-delay: -4s; }
+.seasonal-snowflake:nth-child(8) { left: 39%; animation-delay: -9s; font-size: 9px; }
+.seasonal-snowflake:nth-child(9) { left: 45%; animation-delay: -2s; }
+.seasonal-snowflake:nth-child(10) { left: 51%; animation-delay: -6s; }
+.seasonal-snowflake:nth-child(11) { left: 57%; animation-delay: -10s; font-size: 9px; }
+.seasonal-snowflake:nth-child(12) { left: 63%; animation-delay: -3s; }
+.seasonal-snowflake:nth-child(13) { left: 69%; animation-delay: -8s; }
+.seasonal-snowflake:nth-child(14) { left: 75%; animation-delay: -5s; font-size: 8px; }
+.seasonal-snowflake:nth-child(15) { left: 81%; animation-delay: -1s; }
+.seasonal-snowflake:nth-child(16) { left: 87%; animation-delay: -7s; }
+.seasonal-snowflake:nth-child(17) { left: 93%; animation-delay: -4s; font-size: 9px; }
+.seasonal-snowflake:nth-child(18) { left: 97%; animation-delay: -9s; }
+.seasonal-snowflake:nth-child(19) { left: 18%; animation-delay: -11s; }
+.seasonal-snowflake:nth-child(20) { left: 48%; animation-delay: -12s; }
+.seasonal-snowflake:nth-child(21) { left: 73%; animation-delay: -13s; }
+.seasonal-snowflake:nth-child(22) { left: 89%; animation-delay: -14s; }
+
+.seasonal-firework {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  background: #ffd77a;
+  box-shadow:
+    0 -25px #ffd77a,
+    18px -18px #f9a8d4,
+    25px 0 #ffd77a,
+    18px 18px #f9a8d4,
+    0 25px #ffd77a,
+    -18px 18px #f9a8d4,
+    -25px 0 #ffd77a,
+    -18px -18px #f9a8d4;
+  animation: seasonal-firework 3.5s ease-out infinite;
+}
+
+.seasonal-firework-one { top: 22%; left: 16%; }
+.seasonal-firework-two { top: 32%; right: 18%; animation-delay: 1.2s; }
+.seasonal-firework-three { top: 58%; left: 72%; animation-delay: 2.2s; }
+
+.seasonal-confetti {
+  position: absolute;
+  inset: 0;
+  opacity: .22;
+  background-image:
+    radial-gradient(circle, #ffd77a 1px, transparent 2px),
+    radial-gradient(circle, #f9a8d4 1px, transparent 2px);
+  background-size: 83px 91px, 117px 103px;
+  animation: seasonal-confetti-drift 14s linear infinite;
+}
+
+@keyframes seasonal-light {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@keyframes seasonal-symbol-glow {
+  from { transform: scale(.95); opacity: .8; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes seasonal-snowfall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0); }
+  100% { transform: translate3d(35px, 110vh, 0) rotate(300deg); }
+}
+
+@keyframes seasonal-firework {
+  0%, 12% { opacity: 0; transform: scale(.15); }
+  25% { opacity: .75; transform: scale(1); }
+  55% { opacity: .35; transform: scale(1.35); }
+  75%, 100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes seasonal-confetti-drift {
+  from { background-position: 0 0, 30px 20px; }
+  to { background-position: 0 180px, 30px 210px; }
+}
+
+@media (max-width: 600px) {
+  .seasonal-banner {
+    gap: 9px 13px;
+    padding: 9px 10px;
+  }
+
+  .seasonal-message {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .seasonal-message span {
+    font-size: 8px;
+  }
+
+  .seasonal-time,
+  .seasonal-countdown {
+    padding-left: 10px;
+  }
+
+  .seasonal-clock { font-size: 13px; }
+  .seasonal-countdown strong { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-atmosphere,
+  .seasonal-symbol,
+  .seasonal-garland span,
+  .seasonal-snowflake,
+  .seasonal-firework,
+  .seasonal-confetti {
+    animation: none !important;
+  }
+
+  .seasonal-snowflake,
+  .seasonal-firework {
+    display: none;
+  }
+}

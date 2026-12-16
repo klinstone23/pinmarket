@@ -3,6 +3,6 @@ import com.pinmarket.dto.ApiDtos.CategoryDto;import com.pinmarket.service.Catego
 @RestController @RequestMapping("/api/categories") public class CategoryController {
  private final CategoryService categories;public CategoryController(CategoryService c){categories=c;}
  @GetMapping public List<CategoryDto> list(){return categories.list();}
- @PostMapping @PreAuthorize("hasRole('ADMIN')") public CategoryDto create(@RequestBody Map<String,String> body){return categories.create(body.get("name"));}
- @DeleteMapping("/{id}") @PreAuthorize("hasRole('ADMIN')") public void delete(@PathVariable String id){categories.delete(id);}
+ @PostMapping @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')") public CategoryDto create(@RequestBody Map<String,String> body){return categories.create(body.get("name"));}
+ @DeleteMapping("/{id}") @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')") public void delete(@PathVariable String id){categories.delete(id);}
 }

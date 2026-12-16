@@ -1,3 +1,5 @@
+import i18n from './i18n.js'
+
 const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '')
 const localApiHost = value => {
   try { return ['localhost', '127.0.0.1', '::1'].includes(new URL(value).hostname) }
@@ -7,6 +9,7 @@ const API_URL = import.meta.env.DEV ? configuredApiUrl || '/api' : configuredApi
 const TOKEN_KEY = 'pinmarket_token'
 
 export function getToken() { return localStorage.getItem(TOKEN_KEY) }
+
 export function setToken(value) {
   if (value) localStorage.setItem(TOKEN_KEY, value)
   else localStorage.removeItem(TOKEN_KEY)
@@ -21,23 +24,63 @@ export function assetUrl(value) {
 
 export async function api(path, options = {}) {
   if (!import.meta.env.DEV && API_URL && (localApiHost(API_URL) || !API_URL.startsWith('https://'))) {
-    throw new Error('Production VITE_API_URL must be a public HTTPS API URL. Localhost and plain HTTP are not allowed.')
+    throw new Error('Production API configuration must use a public HTTPS URL.')
   }
-  if (!API_URL) throw new Error('Marketplace API is not configured. Set VITE_API_URL and rebuild the frontend.')
+
+  if (!API_URL) throw new Error('Marketplace API is not configured.')
+
   const headers = new Headers(options.headers || {})
   const token = getToken()
+
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  let response
-  try {
-    response = await fetch(`${API_URL}${path}`, { ...options, headers })
-  } catch {
-    const localHint = import.meta.env.DEV ? ' Start the Java API with Docker Compose and verify MySQL is running.' : ''
-    throw new Error(`Cannot reach the marketplace API at ${API_URL}.${localHint}`)
+  const requestOptions = { ...options, headers }
+
+  if (options.body && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json')
+    requestOptions.body = JSON.stringify(options.body)
   }
+
+  let response
+
+  try {
+    response = await fetch(`${API_URL}${path}`, requestOptions)
+  } catch {
+    throw new Error(i18n.t('errors.network'))
+  }
+
   if (response.status === 204) return null
+
   const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`)
+
+  if (!response.ok) {
+    let message
+
+    if (response.status === 401) {
+      if (path.includes('/auth/login')) {
+        message = body.error || i18n.t('errors.invalidCredentials')
+      } else {
+        if (token) setToken(null)
+        message = token
+          ? i18n.t('errors.sessionExpired')
+          : i18n.t('errors.signIn')
+      }
+    } else if (response.status === 403) {
+      message = i18n.t('errors.permission')
+    } else if (response.status === 404) {
+      message = i18n.t('errors.notFound')
+    } else if (response.status === 409) {
+      message = i18n.t('errors.conflict')
+    } else if (response.status === 400) {
+      message = i18n.t('errors.badRequest')
+    } else if (response.status >= 500) {
+      message = i18n.t('errors.server')
+    } else {
+      message = body.error || i18n.t('errors.generic')
+    }
+
+    throw new Error(message)
+  }
+
   return body
 }
 

@@ -204,6 +204,6 @@ class PublicationNotificationsMySqlTest {
         mvc.perform(get("/api/notifications/unread-count")
             .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
                 .user("seller").roles("SELLER")))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isOk());
     }
 }

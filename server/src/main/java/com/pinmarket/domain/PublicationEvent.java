@@ -8,5 +8,5 @@ public class PublicationEvent {
  @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="actor_id",nullable=false) private User actor;
  @Column(name="created_at",insertable=false,updatable=false) private Instant createdAt;
  protected PublicationEvent(){} public PublicationEvent(Product product,int eventNumber,User actor){this.product=product;this.eventNumber=eventNumber;this.actor=actor;}
- public String getId(){return id;} public Product getProduct(){return product;} public int getEventNumber(){return eventNumber;}
+ public String getId(){return id;} public Product getProduct(){return product;} public int getEventNumber(){return eventNumber;} public User getActor(){return actor;}
 }

@@ -1,7 +1,75 @@
 package com.pinmarket.service;
-import com.pinmarket.domain.*; import com.pinmarket.dto.ApiDtos.*; import java.util.*; import org.springframework.stereotype.Component;
-@Component public class DtoMapper {
- public UserDto user(User u){String primary=u.hasRole("ADMIN")?"ADMIN":u.hasRole("SELLER")?"SELLER":"CUSTOMER";return new UserDto(u.getId(),u.getName(),u.getEmail(),primary,u.getRoles().stream().map(Role::getName).sorted().toList(),u.getSeller()==null?null:new SellerDto(u.getSeller().getShopName(),u.getSeller().getWhatsapp()));}
- public ProductDto product(Product p){var images=p.getImages().stream().map(i->new ProductImageDto(i.getId(),i.getUrl())).toList();var owner=p.getOwner();return new ProductDto(p.getId(),p.getName(),p.getDescription(),p.getPrice(),p.isPublished(),p.getCreatedAt(),new CategoryDto(p.getCategory().getId(),p.getCategory().getName()),new PublicUserDto(owner.getId(),owner.getName(),owner.getSeller()==null?null:new SellerDto(owner.getSeller().getShopName(),owner.getSeller().getWhatsapp())),images,images.isEmpty()?null:images.get(0).url());}
- public NotificationDto notification(Notification n){return new NotificationDto(n.getId(),n.getTitle(),n.getMessage(),n.getProduct()==null?null:n.getProduct().getId(),n.getProductName(),n.getProductImageUrl(),n.getProductPrice(),n.getProductLink(),n.getReadAt(),n.getCreatedAt());}
+
+import com.pinmarket.domain.*;
+import com.pinmarket.dto.ApiDtos.*;
+import org.springframework.stereotype.Component;
+
+@Component
+public class DtoMapper {
+    public UserDto user(User user) {
+        String primary = user.hasRole("SUPER_ADMIN") ? "SUPER_ADMIN"
+            : user.hasRole("ADMIN") ? "ADMIN"
+            : user.hasRole("SELLER") ? "SELLER" : "CUSTOMER";
+
+        return new UserDto(
+            user.getId(),
+            user.getName(),
+            user.getEmail(),
+            primary,
+            user.getRoles().stream().map(Role::getName).sorted().toList(),
+            user.getVerification() != null,
+            seller(user.getSeller())
+        );
+    }
+
+    public SellerDto seller(SellerProfile profile) {
+        if (profile == null) return null;
+
+        return new SellerDto(
+            profile.getShopName(),
+            profile.getWhatsapp(),
+            profile.getDescription(),
+            profile.getLogoImage() == null ? null : profile.getLogoImage().getUrl(),
+            profile.getCoverImage() == null ? null : profile.getCoverImage().getUrl()
+        );
+    }
+
+    public ProductDto product(Product product) {
+        var images = product.getImages().stream()
+            .map(image -> new ProductImageDto(image.getId(), image.getUrl()))
+            .toList();
+
+        var owner = product.getOwner();
+
+        return new ProductDto(
+            product.getId(),
+            product.getName(),
+            product.getDescription(),
+            product.getPrice(),
+            product.isPublished(),
+            product.getCreatedAt(),
+            new CategoryDto(product.getCategory().getId(), product.getCategory().getName()),
+            new PublicUserDto(owner.getId(), owner.getName(), owner.getVerification() != null, seller(owner.getSeller())),
+            images,
+            images.isEmpty() ? null : images.get(0).url()
+        );
+    }
+
+    public NotificationDto notification(Notification notification) {
+        return new NotificationDto(
+            notification.getId(),
+            notification.getType(),
+            notification.getTitle(),
+            notification.getMessage(),
+            notification.getProduct() == null ? null : notification.getProduct().getId(),
+            notification.getProductName(),
+            notification.getProductImageUrl(),
+            notification.getProductPrice(),
+            notification.getProductLink(),
+            notification.getTargetType(),
+            notification.getTargetId(),
+            notification.getReadAt(),
+            notification.getCreatedAt()
+        );
+    }
 }

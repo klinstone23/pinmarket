@@ -1,0 +1,5 @@
+app:
+  super-admin:
+    bootstrap-enabled: true
+    email: nguhdjohkoffiemmanuel@gmail.com
+    bootstrap-password: ${SUPER_ADMIN_BOOTSTRAP_PASSWORD:}

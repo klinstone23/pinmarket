@@ -12,6 +12,7 @@ public class User {
     @Column(nullable=false) private boolean enabled=true;
     @ManyToMany(fetch=FetchType.EAGER) @JoinTable(name="user_roles",joinColumns=@JoinColumn(name="user_id"),inverseJoinColumns=@JoinColumn(name="role_id")) private Set<Role> roles=new HashSet<>();
     @OneToOne(mappedBy="user",cascade=CascadeType.ALL,orphanRemoval=true,fetch=FetchType.LAZY) private SellerProfile seller;
+    @OneToOne(mappedBy="user", fetch=FetchType.LAZY) private UserVerification verification;
     @Column(name="created_at",insertable=false,updatable=false) private Instant createdAt;
     @Column(name="updated_at",insertable=false,updatable=false) private Instant updatedAt;
     protected User() {}
@@ -19,6 +20,7 @@ public class User {
     public String getId(){return id;} public String getName(){return name;} public void setName(String v){name=v;}
     public String getEmail(){return email;} public String getPasswordHash(){return passwordHash;} public void setPasswordHash(String v){passwordHash=v;}
     public boolean isEnabled(){return enabled;} public Set<Role> getRoles(){return roles;} public void addRole(Role r){roles.add(r);}
+    public UserVerification getVerification(){return verification;}
     public SellerProfile getSeller(){return seller;} public void setSeller(SellerProfile v){seller=v;if(v!=null)v.setUser(this);}
     public boolean hasRole(String role){return roles.stream().anyMatch(r->r.getName().equals(role));}
 }
