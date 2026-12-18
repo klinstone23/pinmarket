@@ -17,7 +17,7 @@ public interface MessageAttachmentRepository
     @Modifying
     @Query(value = """
         UPDATE message_attachments
-        SET recipient_viewed_at = CURRENT_TIMESTAMP(6)
+        SET recipient_viewed_at = CURRENT_TIMESTAMP
         WHERE id = :id
           AND view_once = TRUE
           AND recipient_viewed_at IS NULL

@@ -42,7 +42,7 @@ spring:
             enable: true
 
 server:
-  port: ${SERVER_PORT:4000}
+  port: ${PORT:${SERVER_PORT:4000}}
   address: 0.0.0.0
   error:
     include-message: never

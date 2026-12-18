@@ -185,10 +185,12 @@ public class StoryService {
         User viewer = user(userId);
         Story story = activeStory(storyId);
         if (story.getSeller().getId().equals(viewer.getId())) return;
-        jdbc.update("""
-            INSERT IGNORE INTO story_views (story_id, user_id)
-            VALUES (?, ?)
-            """, storyId, userId);
+        JdbcInsertIgnore.execute(
+            jdbc,
+            "INSERT IGNORE INTO story_views (story_id, user_id) VALUES (?, ?)",
+            "INSERT INTO story_views (story_id, user_id) VALUES (?, ?) ON CONFLICT (story_id,user_id) DO NOTHING",
+            storyId, userId
+        );
     }
 
     @Transactional
@@ -205,9 +207,12 @@ public class StoryService {
             jdbc.update("DELETE FROM story_likes WHERE story_id = ? AND user_id = ?",
                 storyId, userId);
         } else {
-            jdbc.update("""
-                INSERT IGNORE INTO story_likes (story_id, user_id) VALUES (?, ?)
-                """, storyId, userId);
+            JdbcInsertIgnore.execute(
+                jdbc,
+                "INSERT IGNORE INTO story_likes (story_id, user_id) VALUES (?, ?)",
+                "INSERT INTO story_likes (story_id, user_id) VALUES (?, ?) ON CONFLICT (story_id,user_id) DO NOTHING",
+                storyId, userId
+            );
         }
     }
 
