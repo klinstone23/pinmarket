@@ -81,3 +81,5 @@ app:
     access-key: ${MINIO_ACCESS_KEY:minioadmin}
     secret-key: ${MINIO_SECRET_KEY:minioadmin}
     bucket: ${MINIO_BUCKET:pinmarket-products}
+    region: ${MINIO_REGION:us-east-2}
+    public-base-path: ${MINIO_PUBLIC_BASE_PATH:/minio}

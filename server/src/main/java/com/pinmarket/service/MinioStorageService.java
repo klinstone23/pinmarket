@@ -1,12 +1,115 @@
 package com.pinmarket.service;
-import io.minio.*;import io.minio.http.Method;import java.io.*;import java.util.concurrent.TimeUnit;import org.springframework.beans.factory.annotation.Value;import org.springframework.stereotype.Service;
-@Service public class MinioStorageService {
- private final MinioClient client;private final String bucket;
- public MinioStorageService(MinioClient c,@Value("${app.minio.bucket}") String bucket){client=c;this.bucket=bucket;}
- public void initialize(){try{if(!client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build()))client.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());}catch(Exception e){throw new IllegalStateException("MinIO bucket initialization failed",e);}}
- public void put(String key,String type,byte[] bytes)throws Exception{client.putObject(PutObjectArgs.builder().bucket(bucket).object(key).stream(new ByteArrayInputStream(bytes),bytes.length,-1).contentType(type).build());}
- public void put(String key,String type,InputStream stream,long size)throws Exception{client.putObject(PutObjectArgs.builder().bucket(bucket).object(key).stream(stream,size,-1).contentType(type).build());}
- public InputStream read(String key)throws Exception{return client.getObject(GetObjectArgs.builder().bucket(bucket).object(key).build());}
- public void delete(String key)throws Exception{client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());}
- public String presigned(String key)throws Exception{return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET).bucket(bucket).object(key).expiry(1,TimeUnit.HOURS).build());}
+
+import java.io.InputStream;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+
+import java.time.Duration;
+
+@Service
+public class MinioStorageService {
+
+    private final S3Client client;
+    private final S3Presigner presigner;
+    private final String bucket;
+
+    public MinioStorageService(
+            S3Client client,
+            S3Presigner presigner,
+            @Value("${app.minio.bucket}") String bucket) {
+        this.client = client;
+        this.presigner = presigner;
+        this.bucket = bucket;
+    }
+
+    public void initialize() {
+        try {
+            client.headBucket(HeadBucketRequest.builder()
+                    .bucket(bucket)
+                    .build());
+        } catch (S3Exception e) {
+            if (e.statusCode() != 404) {
+                throw new IllegalStateException(
+                        "Storage bucket verification failed", e);
+            }
+
+            try {
+                client.createBucket(CreateBucketRequest.builder()
+                        .bucket(bucket)
+                        .build());
+            } catch (Exception createError) {
+                throw new IllegalStateException(
+                        "Storage bucket initialization failed", createError);
+            }
+        }
+    }
+
+    public void put(String key, String type, byte[] bytes) throws Exception {
+        client.putObject(
+                PutObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(type)
+                        .build(),
+                RequestBody.fromBytes(bytes));
+    }
+
+    public void put(
+            String key, String type, InputStream stream, long size)
+            throws Exception {
+        client.putObject(
+                PutObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(type)
+                        .build(),
+                RequestBody.fromInputStream(stream, size));
+    }
+
+    public InputStream read(String key) throws Exception {
+        ResponseInputStream<GetObjectResponse> response =
+                client.getObject(GetObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(key)
+                        .build());
+        return response;
+    }
+
+    public void delete(String key) throws Exception {
+        client.deleteObject(DeleteObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .build());
+    }
+
+    public String presigned(String key) throws Exception {
+        GetObjectRequest getRequest = GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .build();
+
+        GetObjectPresignRequest presignRequest =
+                GetObjectPresignRequest.builder()
+                        .signatureDuration(Duration.ofHours(1))
+                        .getObjectRequest(getRequest)
+                        .build();
+
+        return presigner.presignGetObject(presignRequest)
+                .url()
+                .toString();
+    }
 }

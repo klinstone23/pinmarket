@@ -60,7 +60,7 @@ class StoryServiceTest {
         when(storage.presigned(anyString()))
             .thenReturn("https://localhost:9000/pinmarket/stories/test?signature=test");
 
-        service = new StoryService(stories, users, storage, jdbc);
+        service = new StoryService(stories, users, storage, jdbc, "/minio");
     }
 
     @Test

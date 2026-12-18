@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,13 +28,16 @@ public class StoryService {
     private final UserRepository users;
     private final MinioStorageService storage;
     private final JdbcTemplate jdbc;
+    private final String publicStoryBasePath;
 
     public StoryService(StoryRepository stories, UserRepository users,
-                        MinioStorageService storage, JdbcTemplate jdbc) {
+                        MinioStorageService storage, JdbcTemplate jdbc,
+                        @Value("${app.minio.public-base-path:/minio}") String publicStoryBasePath) {
         this.stories = stories;
         this.users = users;
         this.storage = storage;
         this.jdbc = jdbc;
+        this.publicStoryBasePath = publicStoryBasePath;
     }
 
     @Transactional(readOnly = true)
@@ -333,7 +337,11 @@ public class StoryService {
             throw new IllegalStateException("Invalid MinIO presigned URL");
         }
 
-        return "/minio" + path + "?" + query;
+        if (publicStoryBasePath == null || publicStoryBasePath.isBlank()) {
+            return signed.toString();
+        }
+
+        return publicStoryBasePath + path + "?" + query;
     }
 
     private long count(String table, String storyId) {
