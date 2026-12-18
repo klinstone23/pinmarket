@@ -4,5 +4,5 @@ spring:
 
   flyway:
     enabled: true
-    baseline-on-migrate: false
+    baseline-on-migrate: true
     locations: classpath:db/postgresql-migration
