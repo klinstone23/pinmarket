@@ -1,6 +1,7 @@
 package com.pinmarket.repository;
 
 import com.pinmarket.domain.Notification;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,22 +30,23 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
     @Modifying
     @Query("""
         update Notification n
-        set n.readAt = current_timestamp
+        set n.readAt = :readAt
         where n.id = :id
           and n.user.id = :userId
           and n.readAt is null
         """)
     int markRead(
         @Param("id") String id,
-        @Param("userId") String userId
+        @Param("userId") String userId,
+        @Param("readAt") Instant readAt
     );
 
     @Modifying
     @Query("""
         update Notification n
-        set n.readAt = current_timestamp
+        set n.readAt = :readAt
         where n.user.id = :userId
           and n.readAt is null
         """)
-    int markAllRead(@Param("userId") String userId);
+    int markAllRead(@Param("userId") String userId, @Param("readAt") Instant readAt);
 }
