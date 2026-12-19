@@ -5,7 +5,11 @@ const localApiHost = value => {
   try { return ['localhost', '127.0.0.1', '::1'].includes(new URL(value).hostname) }
   catch { return false }
 }
-const API_URL = import.meta.env.DEV ? configuredApiUrl || '/api' : configuredApiUrl
+const API_URL = import.meta.env.DEV
+  ? configuredApiUrl || '/api'
+  : configuredApiUrl
+    ? (configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`)
+    : ''
 const TOKEN_KEY = 'pinmarket_token'
 
 export function getToken() { return localStorage.getItem(TOKEN_KEY) }
