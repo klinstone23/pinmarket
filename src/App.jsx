@@ -331,7 +331,7 @@ function App() {
       const imageIds = [...(form.imageIds || [])]
       for (const imageFile of imageFiles) { const data = new FormData(); data.append('image', imageFile); imageIds.push((await api('/uploads', { method: 'POST', body: data })).id) }
       const fields = { ...form }; delete fields.imageUrl
-      const body = JSON.stringify({ ...fields, imageIds, price: Number(form.price) })
+      const body = { ...fields, imageIds, price: Number(form.price) }
       const savedProduct = await api(editing ? `/products/${editing}` : '/products', { method: editing ? 'PATCH' : 'POST', body })
       setProducts(current => editing ? current.map(item => item.id === editing ? savedProduct : item) : [savedProduct, ...current])
       resetForm(); notify(editing ? 'Product updated.' : 'Product created.')
